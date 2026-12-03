@@ -1,20 +1,47 @@
 package com.freelance;
 
-import com.freelance.Employee;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Hello world!
  */
 public class App {
     public static void main(String[] args) {
-        Customer customer1=new Customer("001","Arun","abc@gmail.com","9887766552");
-        Enquiry enq1=new Enquiry("ENQ101", "Website development");
-        Enquiry enq2=new Enquiry("ENQ102", "mobile Application");
+        Set<String> emails = new LinkedHashSet<String>();
+        emails.add("arun@gmail.com");
+        emails.add("priya@gmail.com");
+        emails.add("kumar@gmail.com");
+        emails.add("arun@gmail.com");
+        System.out.println(emails.size());
+        for (String string : emails) {
+            System.out.println(string);
+        }
 
-       customer1.getEnquiries().add(enq1);
-       customer1.getEnquiries().add(enq2);
-       customer1.getEnquiries().get(1).setStatus(EnquiryStatus.IN_PROGRESS);
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ102", "Mobile application");
+        Enquiry e3 = new Enquiry("ENQ103", "Database management");
 
-System.out.println(customer1.getCustomerId() + " " +customer1.getName() + " " +customer1.getEnquiries().size() +customer1.getEnquiries().get(0).getStatus()+ " " + customer1.getEnquiries().get(1).getStatus());
+        e2.setStatus(EnquiryStatus.IN_PROGRESS);
+        e3.setStatus(EnquiryStatus.COMPLETED);
+        EnquiryService es2 = new EnquiryService();
+        es2.addEnquiry(e1);
+        es2.addEnquiry(e2);
+        es2.addEnquiry(e3);
+
+        System.out.println("NEW enquiries:");
+
+        for (Enquiry e : es2.getEnquiriesByStatus(EnquiryStatus.NEW)) {
+            System.out.println(e.getEnquiryId() + " - " + e.getDescription());
+        }
+        System.out.println(es2.updateEnquiryStatus(
+                "ENQ101", EnquiryStatus.COMPLETED));
+
+        System.out.println(es2.updateEnquiryStatus(
+                "ENQ999", EnquiryStatus.COMPLETED));
+
+        System.out.println(es2.findEnquiryById("ENQ101").getStatus());
+
     }
+
 }

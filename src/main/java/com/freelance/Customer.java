@@ -2,6 +2,8 @@ package com.freelance;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Collections;
 
 public class Customer {
         private String customerId;
@@ -15,6 +17,23 @@ public class Customer {
                 this.email=email;
                 this.phone=phone;
         }
+        @Override
+        public int hashCode() {
+                return Objects.hash(customerId);
+        }
+        public boolean equals(Object obj){
+
+                if(this==obj)
+                  return true;
+                if (!(obj instanceof Customer)) {
+                  return false;
+                }
+                return Objects.equals( this.customerId,((Customer) obj).customerId);
+
+        }
+        
+
+        
         public String getCustomerId(){
                 return customerId;
         }
@@ -28,7 +47,11 @@ public class Customer {
                 return phone;
         }
         public List<Enquiry> getEnquiries(){
-                return enquiries;
+                return Collections.unmodifiableList(enquiries);
+        }
+
+        public void addEnquiry(Enquiry enquiry){
+                enquiries.add(enquiry);
         }
 
 

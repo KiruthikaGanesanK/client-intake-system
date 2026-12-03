@@ -10,6 +10,10 @@ public class Enquiry {
     private LocalDateTime createdDate;
 
     public Enquiry(String enquiryId, String description){
+        if(enquiryId==null ||  enquiryId.isBlank())
+            throw new IllegalArgumentException("Enquiry cannot be null or blank");
+        if(description==null || description.isBlank())
+             throw new IllegalArgumentException("Description cannot be null or blank");
         this.enquiryId=enquiryId;
         this.description=description;
         this.status=EnquiryStatus.NEW;
@@ -28,6 +32,11 @@ public class Enquiry {
         return createdDate;
     }
     public void setStatus(EnquiryStatus status){
-        this.status=status;
+        
+        if(status==null){
+            throw new IllegalArgumentException("status cant be null");
+        }
+            this.status=status;
     }
+    
 }
