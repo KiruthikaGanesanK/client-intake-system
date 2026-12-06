@@ -6,7 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
@@ -202,5 +206,74 @@ public void shouldThrowExceptionWhenDescriptionIsNull() {
     new Enquiry("ENQ103", null);
 });
 
+
+}
+
+@Test 
+public void shouldCheckCallback() {
+    // Arrange
+    EnquiryService service = new EnquiryService();
+    Enquiry e1 = new Enquiry("ENQ101", "Website development");
+    Enquiry e2 = new Enquiry("ENQ101", "Mobile application");
+ //  Consumer<Enquiry> onAdded = (enquiry) -> System.out.println("ADDED: " + enquiry.getEnquiryId());
+
+    AtomicInteger callbackCount = new AtomicInteger(0);
+    Consumer<Enquiry> countingCallback = (enquiry) -> callbackCount.incrementAndGet();
+    
+    // Act
+    boolean result1 = service.addEnquiry(e1, countingCallback); // This should trigger the callback
+    boolean result2 = service.addEnquiry(e2, countingCallback); // This should not trigger the callback since it's a duplicate
+
+    // Assert
+    assertTrue(result1);
+    assertFalse(result2);   
+    assertEquals(1, callbackCount.get());
+    assertThrows(IllegalArgumentException.class, () -> {
+        service.addEnquiry(e1, null);
+    });
+}
+@Test 
+public void shouldThrowExceptionWhenCallbackIsNull() {
+    // Arrange
+    EnquiryService service = new EnquiryService();
+    Enquiry e1 = new Enquiry("ENQ101", "Website development");
+ 
+    assertThrows(IllegalArgumentException.class, () -> {
+        service.addEnquiry(e1, null);
+    });
+}
+@Test 
+public void shouldCheckForEachEnquiry(){
+
+    // Arrange
+    EnquiryService service = new EnquiryService();
+    Enquiry e1 = new Enquiry("ENQ101", "Website development");
+    Enquiry e2 = new Enquiry("ENQ102", "Mobile application");
+    service.addEnquiry(e1);
+    service.addEnquiry(e2);
+
+    Set<String> enquiryIds = new HashSet<>();
+    Consumer<Enquiry> collectEnquiryIds=(enquiry)->enquiryIds.add(enquiry.getEnquiryId());
+
+  
+    // Act
+    service.forEachEnquiry(collectEnquiryIds);
+
+    // Assert
+    assertEquals(2, enquiryIds.size());
+    assertTrue(enquiryIds.contains("ENQ101"));
+    assertTrue(enquiryIds.contains("ENQ102"));
+}
+
+@Test 
+public void shouldThrowExceptionWhenForEachConsumerIsNull() {
+    // Arrange
+    EnquiryService service = new EnquiryService();
+    Enquiry e1 = new Enquiry("ENQ101", "Website development");
+    service.addEnquiry(e1);
+
+    assertThrows(IllegalArgumentException.class, () -> {
+        service.forEachEnquiry(null);
+    });
 }
 }
