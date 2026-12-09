@@ -2,17 +2,25 @@ package com.freelance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Unit test for simple App.
@@ -40,240 +48,290 @@ public class EnquiryServiceTest {
     }
 
     @Test
-public void shouldReturnTrueWhenEnquiryExists() {
+    public void shouldReturnTrueWhenEnquiryExists() {
 
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
 
-    // Act
-    service.addEnquiry(e1);
+        // Act
+        service.addEnquiry(e1);
 
-    // Assert
-    assertTrue(service.enquiryExists("ENQ101"));
-}
+        // Assert
+        assertTrue(service.enquiryExists("ENQ101"));
+    }
 
-@Test
-public void shouldReturnFalseWhenEnquiryAlreadyExists() {
+    @Test
+    public void shouldReturnFalseWhenEnquiryAlreadyExists() {
 
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-Enquiry e2 = new Enquiry("ENQ101", "Mobile development");
-    // Act
-    service.addEnquiry(e1);
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ101", "Mobile development");
+        // Act
+        service.addEnquiry(e1);
+
+        // Assert
+        assertFalse(service.addEnquiry(e2));
+    }
+
+    @Test
+    public void shouldReturntrueWhenEnquiryRemainsUnchanged() {
+
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ101", "Mobile development");
+        // Act
+        service.addEnquiry(e1);
+
+        // Assert
+        assertFalse(service.addEnquiry(e2));
+        Optional<Enquiry> enquiryOptional = service.findEnquiryById("ENQ101");
+        assertEquals("Website development", enquiryOptional.map(Enquiry::getDescription).orElseThrow());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { " " })
+    @NullAndEmptySource
+    public void shouldThrowExceptionWhenEnquiryIdIsInvalid(String invalidId) {
+
+        assertThrows(InvalidEnquiryException.class, () -> {
+            new Enquiry(invalidId, "Website development");
+        });
+
+    }
+
+    @Test
+    public void shouldFindEnquiryById() {
+
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        // Act
+        service.addEnquiry(e1);
+
+        Optional<Enquiry> enquiryOptional = service.findEnquiryById("ENQ101");
+        // assert
+        assertEquals("Website development", enquiryOptional.map(Enquiry::getDescription).orElseThrow());
+    }
+
+    @Test
+    public void shouldReturnSameEnquiryWhenFound() {
+
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        // Act
+        service.addEnquiry(e1);
+
+        Enquiry enquiry = service.requireEnquiryById("ENQ101");
+        // assert
+        assertSame(e1, enquiry);
+    }   
+
+    @Test
+    public void shouldThrowEnquiryNotFoundExceptionWhenEnquiryIdDoesNotExist() {
+
+        // Arrange
+        EnquiryService service = new EnquiryService();
+
+        // Act & Assert
+        assertThrows(EnquiryNotFoundException.class, () -> {
+            service.requireEnquiryById("ENQ999");
+        });
+    }
+
+    @Test
+    public void shouldReturnEmptyOptionalWhenEnquiryIdDoesNotExist() {
+
+        // Arrange
+        EnquiryService service = new EnquiryService();
+
+        Optional<Enquiry> enquiryOptional = service.findEnquiryById("Enq998");
+
+        // assert
+        assertTrue(enquiryOptional.isEmpty());
+    }
+
    
-    // Assert
-    assertFalse(service.addEnquiry(e2));
-}
+    public static Stream<Arguments> statusAndExpectedCount() {
+            return Stream.of(
+                Arguments.of(EnquiryStatus.NEW, 1),
+                Arguments.of(EnquiryStatus.IN_PROGRESS, 1),
+                Arguments.of(EnquiryStatus.COMPLETED, 1),
+                Arguments.of(EnquiryStatus.CLOSED, 0)
+            );
+        }
 
+    @ParameterizedTest
+    @MethodSource("statusAndExpectedCount")
+    public void shouldReturnEnquiriesByStatus(EnquiryStatus status,int expectedCount) {
 
-@Test
-public void shouldReturntrueWhenEnquiryRemainsUnchanged() {
+        
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ102", "Mobile development");
+        Enquiry e3 = new Enquiry("ENQ103", "SEO optimization");
+        // Act
+        service.addEnquiry(e1);
+        service.addEnquiry(e2);
+        e2.setStatus(EnquiryStatus.IN_PROGRESS);
+        service.addEnquiry(e3);
+        e3.setStatus(EnquiryStatus.COMPLETED);
 
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-    Enquiry e2 = new Enquiry("ENQ101", "Mobile development");
-    // Act
-    service.addEnquiry(e1);
-   
-    // Assert
-    assertFalse(service.addEnquiry(e2));
-    assertEquals("Website development",service.findEnquiryById("ENQ101").getDescription());
-}
+        List<Enquiry> result = service.getEnquiriesByStatus(status);
 
+        // assert
+        assertEquals(expectedCount, result.size());
+    }
 
-@Test
-public void shouldthrowExceptionWhenEnquiryNull() {
+    @ParameterizedTest
+    @EnumSource(EnquiryStatus.class)
+    public void shouldUpdateEnquiryStatusForEveryValidStatus(EnquiryStatus newStatus) {
 
-    // Arrange
-    EnquiryService service = new EnquiryService();    
-    // Act
-    assertThrows(IllegalArgumentException.class, () -> {
-    service.addEnquiry(null);
-});
-}
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
 
-@Test
-public void shouldthrowExceptionWhenEnquiryBlank() {
+        // Act
+        service.addEnquiry(e1);
 
-  
-    assertThrows(IllegalArgumentException.class, () -> {
-    new Enquiry(" ", "Website development");
-});
+        // assert
 
-}
-@Test
-public void shouldThrowExceptionWhenEnquiryIdIsNull() {
+        assertTrue(service.updateEnquiryStatus("ENQ101", newStatus));
+        Optional<Enquiry> enquiryOptional = service.findEnquiryById("ENQ101");
+        assertEquals(newStatus, enquiryOptional.map(Enquiry::getStatus).orElseThrow());
+    }
 
-    // Arrange
-    assertThrows(IllegalArgumentException.class, () -> {
-    new Enquiry(null, "Website development");
-});
-}
+    @Test
+    public void shouldReturnFalseWhenUpdatingNonExistingEnquiry() {
 
+        // Arrange
+        EnquiryService service = new EnquiryService();
 
-@Test
-public void shouldFindEnquiryById() {
+        // assert
+        assertFalse(service.updateEnquiryStatus("ENQ999", EnquiryStatus.COMPLETED));
 
-    // Arrange
-    EnquiryService service = new EnquiryService();   
-    Enquiry e1 = new Enquiry("ENQ101", "Website development"); 
-    // Act
-    service.addEnquiry(e1);
+    }
 
-    //assert
-   assertEquals("Website development", service.findEnquiryById("ENQ101").getDescription());
-}
+    @Test
+    public void shouldThrowExceptionWhenDescriptionIsBlank() {
 
-@Test
-public void shouldReturnNullWhenEnquiryIdDoesNotExist() {
+        // Act
+        assertThrows(InvalidEnquiryException.class, () -> {
+            new Enquiry("ENQ103", " ");
+        });
 
-    // Arrange
-    EnquiryService service = new EnquiryService();   
-    //Enquiry e1 = new Enquiry("ENQ101", "Website development"); 
-    // Act
-   // service.addEnquiry(e1);
+    }
 
-    //assert
-   assertNull(service.findEnquiryById("Enq998"));
-}
+    @Test
+    public void shouldThrowExceptionWhenDescriptionIsNull() {
 
-@Test
-public void shouldReturnEnquiriesByStatus() {
+        // Act
+        assertThrows(InvalidEnquiryException.class, () -> {
+            new Enquiry("ENQ103", null);
+        });
 
-    // Arrange
-    EnquiryService service = new EnquiryService();   
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-     Enquiry e2 = new Enquiry("ENQ102", "Mobile development");
-    
-    // Act
-    service.addEnquiry(e1);
-    service.addEnquiry(e2);
-   e2.setStatus(EnquiryStatus.IN_PROGRESS);
+    }
 
-   List<Enquiry> result = service.getEnquiriesByStatus(EnquiryStatus.NEW);
+    @Test
+    public void shouldCheckCallback() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ101", "Mobile application");
 
-    //assert
-   assertEquals(1,result.size());
-   assertEquals("ENQ101",result.get(0).getEnquiryId());
-}
+        AtomicInteger callbackCount = new AtomicInteger(0);
+        Consumer<Enquiry> countingCallback = (enquiry) -> callbackCount.incrementAndGet();
 
-@Test
-public void shouldUpdateEnquiryStatusSuccessfully() {
+        // Act
+        boolean result1 = service.addEnquiry(e1, countingCallback); // This should trigger the callback
+        boolean result2 = service.addEnquiry(e2, countingCallback); // This should not trigger the callback since it's a
+                                                                    // duplicate
 
-    // Arrange
-    EnquiryService service = new EnquiryService();   
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-     //Enquiry e2 = new Enquiry("ENQ102", "Mobile development");
-    
-    // Act
-    service.addEnquiry(e1);
+        // Assert
+        assertTrue(result1);
+        assertFalse(result2);
+        assertEquals(1, callbackCount.get());
 
-    //assert
-   assertTrue(service.updateEnquiryStatus("ENQ101", EnquiryStatus.COMPLETED));
-   assertEquals(EnquiryStatus.COMPLETED,service.findEnquiryById("ENQ101").getStatus());
-}
+    }
 
-@Test
-public void shouldReturnFalseWhenUpdatingNonExistingEnquiry() {
+    @Test
+    public void shouldThrowExceptionWhenCallbackIsNull() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
 
-    // Arrange
-    EnquiryService service = new EnquiryService();   
-    
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.addEnquiry(e1, null);
+        });
+    }
 
-    //assert
-   assertFalse(service.updateEnquiryStatus("ENQ999", EnquiryStatus.COMPLETED));
-   
-}
+    @Test
+    public void shouldCheckForEachEnquiry() {
 
-@Test
-public void shouldThrowExceptionWhenDescriptionIsBlank() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ102", "Mobile application");
+        service.addEnquiry(e1);
+        service.addEnquiry(e2);
 
-    // Act
-    assertThrows(IllegalArgumentException.class, () -> {
-    new Enquiry("ENQ103", " ");
-});
+        Set<String> enquiryIds = new HashSet<>();
+        Consumer<Enquiry> collectEnquiryIds = (enquiry) -> enquiryIds.add(enquiry.getEnquiryId());
 
-}
+        // Act
+        service.forEachEnquiry(collectEnquiryIds);
 
-@Test
-public void shouldThrowExceptionWhenDescriptionIsNull() {
+        // Assert
+        assertEquals(2, enquiryIds.size());
+        assertTrue(enquiryIds.contains("ENQ101"));
+        assertTrue(enquiryIds.contains("ENQ102"));
+    }
 
-    // Act
-    assertThrows(IllegalArgumentException.class, () -> {
-    new Enquiry("ENQ103", null);
-});
+    @Test
+    public void shouldThrowExceptionWhenForEachConsumerIsNull() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        service.addEnquiry(e1);
 
+        assertThrows(IllegalArgumentException.class, () -> {
+            service.forEachEnquiry(null);
+        });
+    }
 
-}
+    @Test
+    public void shouldThrowExceptionWhenUpdatingStatusWithNullStatus() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
 
-@Test 
-public void shouldCheckCallback() {
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-    Enquiry e2 = new Enquiry("ENQ101", "Mobile application");
- //  Consumer<Enquiry> onAdded = (enquiry) -> System.out.println("ADDED: " + enquiry.getEnquiryId());
+        // Act & Assert
+        assertThrows(InvalidEnquiryException.class, () -> {
+            service.updateEnquiryStatus("ENQ999", null);
+        });
+    }
 
-    AtomicInteger callbackCount = new AtomicInteger(0);
-    Consumer<Enquiry> countingCallback = (enquiry) -> callbackCount.incrementAndGet();
-    
-    // Act
-    boolean result1 = service.addEnquiry(e1, countingCallback); // This should trigger the callback
-    boolean result2 = service.addEnquiry(e2, countingCallback); // This should not trigger the callback since it's a duplicate
+    @Test
+    public void shouldThrowExceptionWhenBlankEnquiryIdIsPassedForStatusUpdate() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
 
-    // Assert
-    assertTrue(result1);
-    assertFalse(result2);   
-    assertEquals(1, callbackCount.get());
-    assertThrows(IllegalArgumentException.class, () -> {
-        service.addEnquiry(e1, null);
-    });
-}
-@Test 
-public void shouldThrowExceptionWhenCallbackIsNull() {
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
- 
-    assertThrows(IllegalArgumentException.class, () -> {
-        service.addEnquiry(e1, null);
-    });
-}
-@Test 
-public void shouldCheckForEachEnquiry(){
+        // Act & Assert
+        assertThrows(InvalidEnquiryException.class, () -> {
+            service.updateEnquiryStatus(" ", EnquiryStatus.COMPLETED);
+        });
+    }
 
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-    Enquiry e2 = new Enquiry("ENQ102", "Mobile application");
-    service.addEnquiry(e1);
-    service.addEnquiry(e2);
+    @Test
+    public void shouldThrowExceptionWhenNullEnquiryIdIsPassedForStatusUpdate() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
 
-    Set<String> enquiryIds = new HashSet<>();
-    Consumer<Enquiry> collectEnquiryIds=(enquiry)->enquiryIds.add(enquiry.getEnquiryId());
-
-  
-    // Act
-    service.forEachEnquiry(collectEnquiryIds);
-
-    // Assert
-    assertEquals(2, enquiryIds.size());
-    assertTrue(enquiryIds.contains("ENQ101"));
-    assertTrue(enquiryIds.contains("ENQ102"));
-}
-
-@Test 
-public void shouldThrowExceptionWhenForEachConsumerIsNull() {
-    // Arrange
-    EnquiryService service = new EnquiryService();
-    Enquiry e1 = new Enquiry("ENQ101", "Website development");
-    service.addEnquiry(e1);
-
-    assertThrows(IllegalArgumentException.class, () -> {
-        service.forEachEnquiry(null);
-    });
-}
+        // Act & Assert
+        assertThrows(InvalidEnquiryException.class, () -> {
+            service.updateEnquiryStatus(null, EnquiryStatus.COMPLETED);
+        });
+    }
 }

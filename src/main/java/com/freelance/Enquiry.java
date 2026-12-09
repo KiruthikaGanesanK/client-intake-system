@@ -11,9 +11,9 @@ public class Enquiry {
 
     public Enquiry(String enquiryId, String description){
         if(enquiryId==null ||  enquiryId.isBlank())
-            throw new IllegalArgumentException("Enquiry cannot be null or blank");
+            throw new InvalidEnquiryException("Enquiry cannot be null or blank");
         if(description==null || description.isBlank())
-             throw new IllegalArgumentException("Description cannot be null or blank");
+             throw new InvalidEnquiryException("Description cannot be null or blank");
         this.enquiryId=enquiryId;
         this.description=description;
         this.status=EnquiryStatus.NEW;
@@ -34,7 +34,7 @@ public class Enquiry {
     public void setStatus(EnquiryStatus status){
         
         if(status==null){
-            throw new IllegalArgumentException("status cant be null");
+            throw new InvalidEnquiryException("status cant be null");
         }
             this.status=status;
     }

@@ -1,8 +1,12 @@
 package com.freelance;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -45,6 +49,19 @@ public class App {
         Enquiry newEnquiry = enquirySupplier.get();
         service.addEnquiry(newEnquiry, onAdded);
 
+        //Optional example
+        Optional<Enquiry> enquiryOptional = service.findEnquiryById("ENQ105");
+        enquiryOptional.ifPresent(enquiry -> System.out.println("FOUND: " + enquiry.getEnquiryId() + " | " + enquiry.getDescription()));
+        Optional<Enquiry> missingEnquiryOptional = service.findEnquiryById("ENQ999");
+        String missingEnquiryMessage = missingEnquiryOptional.map(Enquiry::getDescription).orElse("No enquiry found for ENQ999");
+        System.out.println(missingEnquiryMessage);
+
+         Optional<Enquiry> newEnquiryOptional1=service.findEnquiryById("ENQ104").filter(item->item.getStatus()==EnquiryStatus.NEW);
+        newEnquiryOptional1.ifPresentOrElse(enquiry->System.out.println("FOLLOW-UP READY: "+enquiry.getEnquiryId()),()->System.out.println("SKIPPED: ENQ104 is not NEW"));
+        Optional<Enquiry> newEnquiryOptional2=service.findEnquiryById("ENQ105").filter(item->item.getStatus()==EnquiryStatus.NEW);
+        newEnquiryOptional2.ifPresentOrElse(enquiry->System.out.println("FOLLOW-UP READY: "+enquiry.getEnquiryId()),()->System.out.println("SKIPPED: ENQ105 is not NEW"));
+        
+
         // supplier with sequential id generation example
         AtomicInteger counter = new AtomicInteger(106);
         Supplier<String> sequentialIdSupplier = () -> "ENQ" + counter.getAndIncrement();
@@ -83,5 +100,18 @@ public class App {
             System.out.println("Enquiries by Status: " + entry.getKey() + " | Count: " + entry.getValue().size());
         }
 
+        //report writer example
+        EnquiryReportWriter reportWriter = new EnquiryReportWriter();
+        Path outputPath = Path.of("target", "enquiry-report.txt");
+        
+        
+        try {
+                Files.createDirectories(outputPath.getParent());
+            reportWriter.writeReport(service.getAllEnquiries(), outputPath);
+            System.out.println("Enquiry report generated successfully at: " + outputPath.toAbsolutePath());
+            
+        } catch (IOException e) {
+            System.err.println("Error generating enquiry report: " + e.getMessage());
+        }
     }
 }
