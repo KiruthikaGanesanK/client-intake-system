@@ -10,14 +10,21 @@ public class Enquiry {
     private LocalDateTime createdDate;
 
     public Enquiry(String enquiryId, String description){
-        if(enquiryId==null ||  enquiryId.isBlank())
+        this(enquiryId, description, LocalDateTime.now());
+    }
+
+    Enquiry(String enquiryId, String description, LocalDateTime createdDate) {
+           if(enquiryId==null ||  enquiryId.isBlank())
             throw new InvalidEnquiryException("Enquiry cannot be null or blank");
         if(description==null || description.isBlank())
              throw new InvalidEnquiryException("Description cannot be null or blank");
-        this.enquiryId=enquiryId;
-        this.description=description;
-        this.status=EnquiryStatus.NEW;
-        this.createdDate=LocalDateTime.now();
+        this.enquiryId = enquiryId;
+        this.description = description;
+        this.status = EnquiryStatus.NEW;
+    if (createdDate == null) {
+            throw new InvalidEnquiryException("createdDate cannot be null");
+        }
+        this.createdDate = createdDate;
     }
     public String getEnquiryId(){
         return enquiryId;

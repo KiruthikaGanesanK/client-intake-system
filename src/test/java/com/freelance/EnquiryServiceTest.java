@@ -128,7 +128,7 @@ public class EnquiryServiceTest {
         Enquiry enquiry = service.requireEnquiryById("ENQ101");
         // assert
         assertSame(e1, enquiry);
-    }   
+    }
 
     @Test
     public void shouldThrowEnquiryNotFoundExceptionWhenEnquiryIdDoesNotExist() {
@@ -154,21 +154,18 @@ public class EnquiryServiceTest {
         assertTrue(enquiryOptional.isEmpty());
     }
 
-   
     public static Stream<Arguments> statusAndExpectedCount() {
-            return Stream.of(
+        return Stream.of(
                 Arguments.of(EnquiryStatus.NEW, 1),
                 Arguments.of(EnquiryStatus.IN_PROGRESS, 1),
                 Arguments.of(EnquiryStatus.COMPLETED, 1),
-                Arguments.of(EnquiryStatus.CLOSED, 0)
-            );
-        }
+                Arguments.of(EnquiryStatus.CLOSED, 0));
+    }
 
     @ParameterizedTest
     @MethodSource("statusAndExpectedCount")
-    public void shouldReturnEnquiriesByStatus(EnquiryStatus status,int expectedCount) {
+    public void shouldReturnEnquiriesByStatus(EnquiryStatus status, int expectedCount) {
 
-        
         EnquiryService service = new EnquiryService();
         Enquiry e1 = new Enquiry("ENQ101", "Website development");
         Enquiry e2 = new Enquiry("ENQ102", "Mobile development");
@@ -332,6 +329,15 @@ public class EnquiryServiceTest {
         // Act & Assert
         assertThrows(InvalidEnquiryException.class, () -> {
             service.updateEnquiryStatus(null, EnquiryStatus.COMPLETED);
+        });
+    }
+
+    @Test
+    public void shouldThrowInvalidEnquiryExceptionWhenCreatedDateIsNull() {
+
+        // Act & Assert
+        assertThrows(InvalidEnquiryException.class, () -> {
+            new Enquiry("ENQ106", "Cloud services", null);
         });
     }
 }
