@@ -17,6 +17,7 @@ A Java-based application for managing client enquiries. It allows users to creat
 - Custom validation: `InvalidEnquiryException` handles invalid enquiry input.
 - Export a report on Enquiries
 - Sorted Enquiry Report based on createdDate
+- status-summary counts
 - Automated unit tests using JUnit 5.
 
 ## Prerequisites
@@ -53,6 +54,6 @@ target/enquiry-report.txt is a file, sorted oldest-first, and ignored by Git.
 
 ## Testing
 
-Latest verification: 31 tests passed with mvn clean test.
+Latest verification: 32 tests passed with mvn clean test.
 EnquiryServiceTest.java covers core service operations, invalid inputs, Optional behavior, custom exceptions, and parameterized status checks.
 EnquiryReportWriterTest.java checks EnquiryReportWriter.java for sorted enquiry report based on createdDate

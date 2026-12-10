@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import com.freelance.domain.Enquiry;
 import com.freelance.domain.EnquiryStatus;
@@ -129,5 +130,10 @@ public class EnquiryService {
         Optional<Enquiry> enquiryOptional=findEnquiryById(enquiryId);
         Enquiry enquiry=enquiryOptional.orElseThrow(()->new EnquiryNotFoundException("Enquiry with id "+enquiryId+" not found"));   
         return enquiry;
+    }
+
+    public Map<EnquiryStatus, Long> getEnquiryCountsByStatus(){
+        Map<EnquiryStatus, Long> countsByStatus=enquiries.values().stream().collect(Collectors.groupingBy(Enquiry::getStatus, Collectors.counting()));
+        return countsByStatus;
     }
 }

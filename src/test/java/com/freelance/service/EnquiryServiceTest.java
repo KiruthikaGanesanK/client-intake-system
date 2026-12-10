@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -345,5 +346,31 @@ public class EnquiryServiceTest {
         assertThrows(InvalidEnquiryException.class, () -> {
             new Enquiry("ENQ106", "Cloud services", null);
         });
+    }
+
+    @Test
+    public void shouldGetEnquiryCountsByStatus() {
+        // Arrange
+        EnquiryService service = new EnquiryService();
+        Enquiry e1 = new Enquiry("ENQ101", "Website development");
+        Enquiry e2 = new Enquiry("ENQ102", "Mobile application");
+        Enquiry e3 = new Enquiry("ENQ103", "SEO optimization");
+        Enquiry e4 = new Enquiry("ENQ104", "Digital marketing");
+        service.addEnquiry(e1);
+        service.addEnquiry(e2);
+        
+        service.addEnquiry(e3);
+        e3.setStatus(EnquiryStatus.IN_PROGRESS);
+        service.addEnquiry(e4);
+        e4.setStatus(EnquiryStatus.COMPLETED);
+
+        // Act
+        Map<EnquiryStatus, Long> countsByStatus = service.getEnquiryCountsByStatus();
+
+        // Assert
+        assertFalse(countsByStatus.containsKey(EnquiryStatus.CLOSED));
+        assertEquals(2, countsByStatus.getOrDefault(EnquiryStatus.NEW, 0L));
+        assertEquals(1, countsByStatus.getOrDefault(EnquiryStatus.IN_PROGRESS, 0L));
+        assertEquals(1, countsByStatus.getOrDefault(EnquiryStatus.COMPLETED, 0L));
     }
 }
