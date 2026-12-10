@@ -12,6 +12,10 @@ public class Customer {
         private String phone;
         private List<Enquiry> enquiries= new ArrayList<>();
         public Customer (String customerId, String name, String email,String phone){
+               
+                if(name==null || name.isBlank())
+                        throw new IllegalArgumentException("customer name cannot be null or blank");
+                
                 this.customerId=customerId;
                 this.name=name;
                 this.email=email;

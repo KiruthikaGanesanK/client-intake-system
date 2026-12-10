@@ -5,7 +5,7 @@ A Java-based application for managing client enquiries. It allows users to creat
 ## Current Features
 
 - Create enquiries with unique enquiry IDs.
-- Validate enquiry IDs and descriptions.
+- Validate enquiry IDs, descriptions and Customer Name.
 - Assign a default NEW status to new enquiries.
 - Find enquiries by ID.
 - Check whether an enquiry exists.
@@ -54,6 +54,7 @@ target/enquiry-report.txt is a file, sorted oldest-first, and ignored by Git.
 
 ## Testing
 
-Latest verification: 32 tests passed with mvn clean test.
+Latest verification: 35 tests passed with mvn clean test.
 EnquiryServiceTest.java covers core service operations, invalid inputs, Optional behavior, custom exceptions, and parameterized status checks.
 EnquiryReportWriterTest.java checks EnquiryReportWriter.java for sorted enquiry report based on createdDate
+CustomerTest.java Validates Customer object creation for Invalid Names.
