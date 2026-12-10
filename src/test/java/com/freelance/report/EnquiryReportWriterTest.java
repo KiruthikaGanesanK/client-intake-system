@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -10,6 +10,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import com.freelance.domain.Enquiry;
+import com.freelance.domain.EnquiryStatus;
+
 
 public class EnquiryReportWriterTest {
      @TempDir Path tempDir;

@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.exception;
 
 public class InvalidEnquiryException extends IllegalArgumentException {
     public InvalidEnquiryException(String message) {

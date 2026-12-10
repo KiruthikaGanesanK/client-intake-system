@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,6 +21,12 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import com.freelance.domain.Enquiry;
+import com.freelance.domain.EnquiryStatus;
+import com.freelance.exception.EnquiryNotFoundException;
+import com.freelance.exception.InvalidEnquiryException;
+
 
 /**
  * Unit test for simple App.

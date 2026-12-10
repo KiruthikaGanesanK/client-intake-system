@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.domain;
 
 public enum EnquiryStatus {
     NEW,

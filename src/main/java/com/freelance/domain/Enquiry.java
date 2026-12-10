@@ -1,6 +1,8 @@
-package com.freelance;
+package com.freelance.domain;
 
 import java.time.LocalDateTime;
+
+import com.freelance.exception.InvalidEnquiryException;
 
 public class Enquiry {
 
@@ -13,7 +15,7 @@ public class Enquiry {
         this(enquiryId, description, LocalDateTime.now());
     }
 
-    Enquiry(String enquiryId, String description, LocalDateTime createdDate) {
+    public Enquiry(String enquiryId, String description, LocalDateTime createdDate) {
            if(enquiryId==null ||  enquiryId.isBlank())
             throw new InvalidEnquiryException("Enquiry cannot be null or blank");
         if(description==null || description.isBlank())

@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.domain;
 
 import java.util.ArrayList;
 import java.util.List;

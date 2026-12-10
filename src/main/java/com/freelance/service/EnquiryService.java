@@ -1,4 +1,4 @@
-package com.freelance;
+package com.freelance.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,6 +8,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+
+import com.freelance.domain.Enquiry;
+import com.freelance.domain.EnquiryStatus;
+import com.freelance.exception.EnquiryNotFoundException;
+import com.freelance.exception.InvalidEnquiryException;
 
 public class EnquiryService {
 
